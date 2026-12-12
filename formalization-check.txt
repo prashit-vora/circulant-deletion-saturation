@@ -1,0 +1,10 @@
+Verified 2026-12-12T16:26:25+05:30
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Mathlib: f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+lake build: success (2260 jobs; cached verified dependencies reused).
+All 1,043 certificate modules and 11,291 coverage transitions verified by the Lean kernel.
+Circulant/Theorem.lean:121:0: Axiom audit passed for Seven.seven_vertex_circulant_deletion_saturation: [propext, Quot.sound, Classical.choice]
+Circulant/Theorem.lean:121:0: Axiom audit passed for Seven.seven_vertex_circulant_deletion_saturation_of_card: [propext, Quot.sound, Classical.choice]
+Certificates SHA-256: fcb5d7ac8d9fcc2e0b13c2c099315bb62a5683618a50128d04d94928d5681712
+Original Reduction.lean, certificate data, PDF, and independent checkers preserved unchanged.
+Independent reproductions passed: verify.py, enumerate.cpp, and audit.py (68,742 deletions).

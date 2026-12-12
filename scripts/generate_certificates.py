@@ -117,3 +117,9 @@ if __name__ == '__main__':
         row = tuple(map(int, line.split()))
         if args.row is None or row[0] == args.row:
             generate(row, ROOT / 'Circulant' / 'Certificates')
+
+    if args.row is None:
+        rows = [tuple(map(int, line.split()))
+                for line in (ROOT / 'certificates.txt').read_text().splitlines()]
+        (ROOT / 'Circulant' / 'AllCertificates.lean').write_text(
+            ''.join(f'import Circulant.Certificates.Row{i}\n' for i, _, _, _ in rows))

@@ -1,0 +1,12 @@
+name: Lean kernel verification
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    env:
+      # Kernel checks can use substantial memory; serialize them on CI runners.
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1

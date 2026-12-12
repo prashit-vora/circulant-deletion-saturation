@@ -54,4 +54,39 @@ Edge (0, 24)     •     Pair (2, 22)     •     Five (0, 4, 20, 24, 33)
 
 ## Formalization status
 
-Lean accepted Seven.reduction in Reduction.lean, the abstract symmetry argument conditional on the orbit and representative checks. Coverage and the finite certificates were checked outside Lean. A further run of python3 audit.py verified all 68,742 individual edge deletions.
+The Lean 4 development proves the bounded seven-vertex theorem directly from the explicit certificates and exhaustive coverage. The public results are `Seven.seven_vertex_circulant_deletion_saturation` for graphs on `Fin 7` and `Seven.seven_vertex_circulant_deletion_saturation_of_card` for any finite vertex type of cardinality seven. Their conclusion includes a circulant of order between 7 and 49, a well-formed nonzero distance mask, exclusion of H, and an induced H after every individual edge deletion.
+
+The repository supplies explicit bounded witnesses for seven vertices and a kernel-checked formalization of that finite result. Haochen Liu's cited general theorem concerns general existence. The Lean proof derives its conclusion from the certificate data, the symmetry reduction, and finite coverage.
+
+With Elan installed, run:
+
+```sh
+lake exe cache get Mathlib.Combinatorics.SimpleGraph.Circulant \
+  Mathlib.Tactic.FinCases Mathlib.Tactic.SplitIfs \
+  Mathlib.Tactic.IntervalCases Mathlib.Logic.Equiv.Fin.Basic
+lake build
+```
+
+`lean-toolchain` pins Lean 4.24.0; Lake pins Mathlib to commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7` and records its transitive dependencies in `lake-manifest.json`. The finite checks use `decide +kernel`. Verification can take substantial CPU time; `LEAN_NUM_THREADS=1 lake build` reduces concurrent memory use.
+
+The development has these parts:
+
+- `Reduction.lean`: the original abstract symmetry argument, preserved unchanged.
+- `Circulant/Basic.lean`: triangular graph masks, Mathlib circulants, translation symmetry, and transport under relabeling.
+- `Circulant/Search.lean` and `Circulant/BitSearch.lean`: exhaustive search and proofs that every induced embedding survives the domain restrictions.
+- `Circulant/Certificates/Row*.lean`: explicit deletion maps, checked agreement of adjacency tables with the mathematical graphs, rooted exclusion, and saturation for all 1,043 rows. Every neighbor of zero is checked, so translation suffices for individual deletions.
+- `Circulant/Classification.lean` and `Circulant/Coverage*.lean`: classification by adding one vertex at a time. The kernel checks 11,291 neighborhood transitions across orders one through seven; the proved extension argument gives coverage of every labeled seven-vertex graph. Pairwise non-isomorphism is unnecessary for this argument.
+- `Circulant/Assembly.lean`, `Circulant/Verified/`, and `Circulant/Theorem.lean`: small representative proof blocks, the universal bounded theorem, transfer to arbitrary seven-element vertex types, and a transitive axiom audit.
+
+The final theorem uses only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. The build rejects any additional axiom in its transitive dependencies, including `sorryAx` or a native-computation axiom. The original Python/C++ checks remain independent reproductions of the computer-assisted proof, and `audit.py` checks all 68,742 individual edge deletions.
+
+The generated Lean data can optionally be reproduced with:
+
+```sh
+python3 scripts/generate_certificates.py
+python3 scripts/generate_coverage.py
+python3 scripts/generate_theorem.py
+lake build
+```
+
+Only the optional coverage generator requires NetworkX. The generators are untrusted: their emitted maps and transitions are verified by Lean. `Circulants.pdf` preserves the original proof note and its earlier formalization-status paragraph; this README describes the completed Lean development.
