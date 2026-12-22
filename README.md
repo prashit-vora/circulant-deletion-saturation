@@ -1,3 +1,5 @@
+> **Experimental Lean branch.** See [the verification guide](EXPERIMENT.md) for the additional Lean computations, concrete symmetry proofs and remaining formalization gaps. The paper describes the earlier main-branch verification.
+
 # The sharp circulant bound for seven-vertex deletion witnesses
 
 Pick any non-complete graph **H** on seven vertices. Can you build a graph **G** that contains no induced copy of H, yet produces one when you delete **any** edge?
@@ -56,7 +58,7 @@ Run `sh lean-check.sh` with the pinned Lean 4.24.0 toolchain. No Mathlib depende
 - [Reduction.lean](Reduction.lean) proves that representative checks suffice given the stated symmetry and orbit hypotheses.
 - [Lower.lean](Lower.lean) proves that the new isolate must be a deleted endpoint and characterizes the rooted six-clique after deletion in terms of the original edges.
 
-The concrete circulant symmetries, certificate computations and exhaustive mask search are outside Lean. This is a computer-assisted proof with partially formalized arguments.
+[Bridge.lean](Bridge.lean) proves the concrete symmetry reductions. The experimental Lean code also checks both finite searches via native_decide. The proof that these programs implement the graph predicates remains open.
 
 ## Research disclosure
 

@@ -1,0 +1,12 @@
+✔ [2/10] Built Functions (799ms)
+✔ [3/10] Built Functions:c.o (430ms)
+✔ [4/10] Built Functions:shared (49ms)
+✔ [5/10] Built UpperFunctions (1.5s)
+✔ [7/10] Built UpperFunctions:shared (56ms)
+ℹ [8/10] Built Check40 (69s)
+info: Check40.lean:13:0: 'Seven.Fast.excluded' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+info: Check40.lean:14:0: 'Seven.Fast.attained' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+info: Check40.lean:18:0: 'Seven.Fast.upper_ok' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+ℹ [9/10] Built Minimal (37s)
+info: Minimal.lean:16:0: 'Seven.Fast.minimum_accepted' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+Build completed successfully (10 jobs).

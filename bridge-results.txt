@@ -1,0 +1,11 @@
+Seven.reduction {A B : Type} (H : Reln A) (G : Reln B) (a : A) (o : B) (D : B → Prop)
+  (edge : Exists fun x => Exists fun y => G x y) (move : ∀ (x : B), Exists fun g => Copy G G g ∧ g x = o)
+  (orbit : ∀ (x y : B), G x y → Exists fun d => Exists fun g => D d ∧ Copy G G g ∧ g o = x ∧ g d = y)
+  (free : ∀ (f : A → B), f a = o → ¬Copy H G f) (create : ∀ (d : B), D d → Exists fun f => Copy H (erase G o d) f) :
+  Sat H G
+'Seven.reduction' depends on axioms: [propext]
+'Seven.rooted_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Seven.isolate_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Seven.sat_rooted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Seven.circulant_rooted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Seven.circulant_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]

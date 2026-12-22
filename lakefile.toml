@@ -1,0 +1,21 @@
+name = "sharp40"
+version = "0.1.0"
+defaultTargets = ["Minimal"]
+
+[[lean_lib]]
+name = "Functions"
+precompileModules = true
+
+[[lean_lib]]
+name = "UpperFunctions"
+precompileModules = true
+
+[[lean_lib]]
+name = "Check40"
+
+[[lean_lib]]
+name = "Minimal"
+
+[[lean_exe]]
+name = "census"
+root = "Census"
