@@ -1,6 +1,14 @@
-# Circulant deletion witnesses for all seven-vertex graphs
+# What can appear when you delete one edge?
 
-**Computer-assisted theorem.** For every non-complete simple graph H on seven vertices there exists a circulant G on at most 49 vertices with at least one edge, with no induced H, such that deleting any one edge produces an induced H.
+Pick any graph **H** on seven vertices, except the complete graph. Can you build a graph **G** where H never appears as an induced subgraph, yet deleting **any** edge makes H appear?
+
+**Yes. All 1,043 cases fit on a circle of at most 49 vertices.** Number the vertices around the circle and choose which cyclic distances count as edges. This gives a *circulant graph*. The [certificate file](certificates.txt) records one such construction per case.
+
+The key word is *induced*. The seven chosen vertices must have exactly the edges of H. Deleting one extra edge can make an almost perfect match exact. In [row 670](#worked-example-for-row-670), deleting (0, 2) leaves two groups of sizes 2 and 5 with every edge between groups and none within either group.
+
+## What this establishes
+
+49 is an upper bound. Only two supplied constructions use all 49 vertices. Smaller witnesses may exist.
 
 Fan, Hajebi, Hajebi and Spirkl posed Conjecture 1.7 in [Asymmetric induced saturation](https://arxiv.org/abs/2606.24763). Haochen Liu reported a general existence proof on 18 September 2026 in [arXiv:2609.21388](https://arxiv.org/abs/2609.21388). The result here supplies explicit circulants of order at most 49 for seven vertices. Neither priority nor optimality is claimed.
 
@@ -23,6 +31,7 @@ Run from the extracted directory with assertions enabled. Either checker alone s
 
 ```sh
 python3 verify.py
+python3 audit.py  # optional check of every edge deletion
 g++ -std=c++17 -O3 enumerate.cpp -o enumerate
 ./enumerate
 ```
@@ -41,16 +50,19 @@ fcb5d7ac8d9fcc2e0b13c2c099315bb62a5683618a50128d04d94928d5681712
 
 ## Worked example for row 670
 
-Each line below gives a deleted edge and the two independent parts of an induced complete bipartite graph after deletion. All ten cross edges remain. The host and its distances are specified on page one. Translation and reflection cover the remaining edges.
-Edge (0, 2)     •     Pair (10, 24)     •     Five (0, 2, 17, 21, 34)
-Edge (0, 3)     •     Pair (11, 27)     •     Five (0, 3, 9, 29, 35)
-Edge (0, 7)     •     Pair (18, 38)     •     Five (0, 7, 16, 20, 36)
-Edge (0, 8)     •     Pair (10, 39)     •     Five (0, 8, 12, 17, 21)
-Edge (0, 10)     •     Pair (2, 7)     •     Five (0, 4, 5, 9, 10)
-Edge (0, 11)     •     Pair (18, 38)     •     Five (0, 11, 16, 28, 45)
-Edge (0, 18)     •     Pair (7, 42)     •     Five (0, 4, 17, 18, 32)
-Edge (0, 22)     •     Pair (11, 25)     •     Five (0, 1, 22, 35, 36)
-Edge (0, 24)     •     Pair (2, 22)     •     Five (0, 4, 20, 24, 33)
+Each line below gives a deleted edge and the two independent parts of an induced complete bipartite graph after deletion. All ten cross edges remain. The nine distances are listed above. Translation and reflection cover the remaining edges.
+
+| Deleted edge | Part of size 2 | Part of size 5 |
+|---|---|---|
+| (0, 2) | (10, 24) | (0, 2, 17, 21, 34) |
+| (0, 3) | (11, 27) | (0, 3, 9, 29, 35) |
+| (0, 7) | (18, 38) | (0, 7, 16, 20, 36) |
+| (0, 8) | (10, 39) | (0, 8, 12, 17, 21) |
+| (0, 10) | (2, 7) | (0, 4, 5, 9, 10) |
+| (0, 11) | (18, 38) | (0, 11, 16, 28, 45) |
+| (0, 18) | (7, 42) | (0, 4, 17, 18, 32) |
+| (0, 22) | (11, 25) | (0, 1, 22, 35, 36) |
+| (0, 24) | (2, 22) | (0, 4, 20, 24, 33) |
 
 ## Formalization status
 
