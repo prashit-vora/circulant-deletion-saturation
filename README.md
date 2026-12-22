@@ -1,12 +1,10 @@
-> **Experimental Lean branch.** See [the verification guide](EXPERIMENT.md) for the additional Lean computations, concrete symmetry proofs and remaining formalization gaps. The paper describes the earlier main-branch verification.
-
 # The sharp circulant bound for seven-vertex deletion witnesses
 
 Pick any non-complete graph **H** on seven vertices. Can you build a graph **G** that contains no induced copy of H, yet produces one when you delete **any** edge?
 
 **Yes. You can always do it with at most 40 vertices arranged on a circle. For one target, 39 cannot suffice.** In a circulant graph, the shorter distance around the circle determines whether two vertices are adjacent. We require G to have at least one edge.
 
-[Read the two-page proof](Circulants.pdf) · [Inspect the certificates](certificates.txt) · [See the lower-bound counts](lower.txt)
+[Read the four-page proof](Circulants.pdf) · [Inspect the certificates](certificates.txt) · [See the lower-bound counts](lower.txt)
 
 ## Why deleting an edge can create a graph
 
@@ -29,6 +27,12 @@ An induced copy must match every edge and every missing edge. One extra edge can
 [The exhaustive checker](lower.cpp) tested all 2,097,095 nonempty masks on 7 through 39 vertices. Of these, 575,768 already contained the target and 1,521,327 failed a deletion. At order 40 the distances **1, 2, 5, 6, 7, 8, 9, 10, 15, 20** pass both tests.
 
 The minimum here concerns **circulant hosts**. [Fan et al.](https://arxiv.org/abs/2606.24763) posed the general existence question in Conjecture 1.7. [Liu](https://arxiv.org/abs/2609.21388) proved existence for arbitrary non-complete targets.
+
+## Review materials
+
+[LaTeX source](paper/circulants.tex) · [Reviewer checklist](paper/README.md) · [Lean verification guide](EXPERIMENT.md)
+
+The [lean-40 branch](https://github.com/prashit-vora/circulant-deletion-saturation/tree/lean-40) records the computational checks for 40. The separate [lean-formalization branch](https://github.com/prashit-vora/circulant-deletion-saturation/tree/lean-formalization) covers the earlier upper bound of 49.
 
 ## Reproduce the proof
 

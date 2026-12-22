@@ -1,0 +1,139 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\host}{\operatorname{Circ}}
+\newcommand{\repo}{https://github.com/prashit-vora/circulant-deletion-saturation}
+\title{\vspace{-2em}The sharp circulant bound for deletion-induced\\saturation of seven-vertex graphs}
+\author{Prashit Vora}
+\date{December 2026 \quad$\cdot$\quad Draft for review}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every non-complete simple graph $H$ on seven vertices, there is a circulant graph $G$ on at most 40 vertices with at least one edge such that $G$ contains no induced copy of $H$, but deleting any edge creates one. The bound is sharp. For $K_6\sqcup K_1$ we reduce the problem to two clique tests and exclude all smaller circulants by exhaustive search. The upper bound uses explicit distance sets for all 1,043 non-complete isomorphism classes. We give reproducible verification procedures for both bounds.
+\end{abstract}
+
+\section{The extremal question}
+Deleting an edge can create an induced subgraph because an induced copy must match the missing edges of the target as well as its edges. For example, take a six-clique and a seventh vertex joined to just one member of the clique. Removing that last edge produces $K_6\sqcup K_1$. The difficulty is to make \emph{every} edge deletion work while excluding the target everywhere in the original graph.
+
+All graphs here are finite, simple and undirected. A \emph{deletion witness} for $H$ is a graph $G$ with at least one edge, no induced $H$, and an induced $H$ in $G-e$ for each $e\in E(G)$. Complete targets are impossible since deleting an edge cannot create a clique.
+
+Fan, Hajebi, Hajebi and Spirkl~\cite[Conjecture 1.7]{fan} asked whether every non-complete graph has a deletion witness. Liu~\cite[Theorem 1.1]{liu} proved this for unrestricted hosts and raised the question of quantitative bounds in Section 9. We impose a cyclic symmetry condition and fix the target order at seven.
+
+Write $\host(n,S)$ for the graph on $\Z/n\Z$ in which $x,y$ are adjacent when
+\[
+ \delta_n(x,y)=\min\{|x-y|,n-|x-y|\}\in S,\qquad
+ \varnothing\ne S\subseteq\{1,\ldots,\lfloor n/2\rfloor\},
+\]
+using representatives from $0$ to $n-1$. Let $c(H)$ be the smallest order of a circulant deletion witness for $H$, or $\infty$ if none exists.
+\begin{theorem}\label{main}
+Among non-complete graphs $H$ on seven vertices,
+\[
+ \max_H c(H)=c(K_6\sqcup K_1)=40.
+\]
+\end{theorem}
+\newpage
+\section{The obstruction below order 40}
+Fix $F=K_6\sqcup K_1$ and $G=\host(n,S)$. Let $N(v)$ denote the open neighborhood in $G$ and put $X=V(G)\setminus(\{0\}\cup N(0))$.
+
+\begin{lemma}\label{tests}
+The graph $G$ is a deletion witness for $F$ if and only if
+\begin{enumerate}
+\item $G[X]$ contains no six-clique, and
+\item for every $d\in S$, the graph $G[X\cap N(d)]$ contains a five-clique.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Translations preserve cyclic distance. Translating the isolated vertex of an induced $F$ to zero shows that such a copy exists precisely when $X$ contains a six-clique.
+
+Assume the first condition. Every edge of distance $d$ can be carried to $\{0,d\}$ by a translation and possibly a reflection. A copy created by deleting this edge contains both endpoints, since all other induced subgraphs are unchanged. The two endpoints form a nonedge in $F$. Every nonedge of $F$ joins the isolate to the clique. Reflection $t\mapsto d-t$ exchanges the endpoints and preserves the deleted graph, so we may take $0$ as the isolate. The five clique vertices other than $d$ then belong to $X\cap N(d)$ and are pairwise adjacent in $G$.
+
+Conversely, adjoining $d$ to any five-clique in $X\cap N(d)$ gives a six-clique. After the deletion, $0$ is isolated on these seven vertices. Transporting the copy back proves the claim for every edge.
+\end{proof}
+
+\paragraph{Exhaustive lower bound.}
+Orders below seven cannot accommodate $F$. At each order $7\le n\le39$, loop over the integers $1\le b<2^{\lfloor n/2\rfloor}$, taking $d\in S$ exactly when bit $d-1$ of $b$ is set. This includes the antipodal distance at even orders. No isomorphism pruning is used. The table partitions the masks by the first failed condition of Lemma~\ref{tests}.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Orders & Masks & Fails (1) & Fails (2) after passing (1)\\
+\midrule
+7--16 & 734 & 12 & 722\\
+17--26 & 23,798 & 2,053 & 21,745\\
+27--36 & 761,846 & 177,043 & 584,803\\
+37--39 & 1,310,717 & 396,660 & 914,057\\
+\midrule
+Total & 2,097,095 & 575,768 & 1,521,327\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every mask fails. The computation in \texttt{lower.cpp} tests for a $k$-clique in a candidate set $U$ by choosing each possible least vertex $v$ and recursing on $\{u\in U:u>v\}\cap N(v)$ with $k-1$. The empty clique succeeds and $|U|<k$ fails. Each clique has a unique least vertex, so the recursion is exhaustive.
+\newpage
+\section{Attainment and the universal upper bound}
+At order 40 the mask $541683$ gives
+\[
+ S=\{1,2,5,6,7,8,9,10,15,20\}.
+\]
+The six-clique test on $X$ fails to find a clique, as required. For each representative deletion the table gives five vertices that can be checked directly against $S$. Together with $d$ they form the clique, leaving $0$ isolated.
+\begin{center}
+\begin{tabular}{rl@{\qquad}rl}
+\toprule
+$d$ & Five-clique in $X\cap N(d)$ & $d$ & Five-clique in $X\cap N(d)$\\
+\midrule
+1 & 11, 16, 21, 26, 36 & 8 & 3, 13, 18, 23, 28\\
+2 & 12, 17, 22, 27, 37 & 9 & 4, 14, 19, 24, 29\\
+5 & 3, 4, 11, 12, 13 & 10 & 11, 12, 17, 18, 19\\
+6 & 11, 16, 21, 26, 36 & 15 & 13, 14, 21, 22, 23\\
+7 & 12, 17, 22, 27, 37 & 20 & 11, 12, 13, 18, 19\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Certificate format.}
+Each row of \texttt{certificates.txt} contains four decimal integers $(i,h,n,b)$. The identifier $i$ is a lookup key. The target has vertices $0,\ldots,6$, with the pair $u<v$ encoded by bit $v(v-1)/2+u$ of $h$. Bits start at zero. The host has order $n$ and distance mask $b$ as in Section 2. The verifier checks $7\le n\le40$ and the mask bounds.
+
+\paragraph{Coverage.}
+For each row, compute the orbit of $h$ under all $7!$ vertex permutations. Repeated masks within a row are allowed. The orbits of distinct rows are disjoint and their union contains all $2^{21}-1$ labeled non-complete masks. Thus it suffices to verify the 1,043 rows.
+
+\paragraph{Exclusion and creation.}
+For each row enumerate every seven-set containing zero, labeling its vertices in increasing order. Reject the row if its induced mask lies in the target orbit. Translation takes any proposed copy to one containing zero, so this test detects every possible violation.
+
+For each $d\in S$ record whether some enumerated set containing $d$ has a mask in the target orbit after clearing the bit of $\{0,d\}$. A successful test gives an induced copy after that deletion. The edge symmetries used in Lemma~\ref{tests} transport it to all edges of distance $d$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The checker \texttt{enumerate.cpp} visits $30{,}451{,}774$ rooted sets across all rows. It finds no forbidden copy and verifies all $4{,}093$ required row--distance pairs. Coverage gives $c(H)\le40$ for every target in the theorem. Section 2 gives $c(F)\ge40$, proving equality.
+\end{proof}
+\newpage
+\section{Reproduction and scope of verification}
+The \href{\repo/tree/d6d349d0b9d94048cff3e474865b88a368785ddc}{archived source revision} contains the certificates, checkers and logs. From its root, run the following with Python 3.10 or later, a POSIX shell and a C++17 compiler available as \texttt{g++}. Keep assertions enabled.
+\begin{verbatim}
+sh check.sh
+\end{verbatim}
+The script compiles both C++ checkers, runs both Python programs and compares their outputs with the recorded logs. The SHA-256 digest of the certificate file is
+\begin{center}\small\ttfamily
+1e806ae534db3901bb40278b89184e87e1df9aa5b5c6375e55869118a0dfa939
+\end{center}
+
+\paragraph{Independent implementation.}
+The Python checker \texttt{verify.py} searches for injective maps instead of enumerating rooted subsets. It fixes one target vertex at zero for exclusion. For creation, each nonedge of the target is tried as the pair mapped to $0,d$ after adding that pair to the target. Reflection allows one orientation. At each step the search intersects candidate sets with the required neighborhoods or nonneighborhoods and removes occupied vertices. The separate audit in \texttt{audit.py} tests an explicit embedding after each of the $67{,}669$ individual edge deletions.
+
+\paragraph{Discovery versus verification.}
+The earlier collection had maximum host order 49. Replacing the hosts in rows 270, 670, 1172, 1184 and 1213 reduced the maximum to 40. The optional search in \texttt{search.cpp} skips distance sets equivalent under multiplication by units modulo $n$. Neither bound depends on the discovery search. The theorem determines the worst case among circulant hosts. It does not determine the minimum for every target or for unrestricted hosts.
+
+\paragraph{Lean verification.}
+With Lean 4.24.0, \texttt{sh bridge-check.sh} checks the symmetry and endpoint arguments. A clean \texttt{lake build} checks the finite searches using \texttt{native\_decide}, which trusts the Lean compiler and runtime. The correspondence between the executable checks and the graph predicates is argued mathematically here. It has not been fully formalized.
+
+\paragraph{AI assistance and review.}
+I used OpenAI Codex (GPT-6.3 Astra) for the search, proof development, verification code and manuscript preparation. I personally reviewed and verified the earlier 49-vertex result. My review of the strengthened 40-vertex result is pending.
+
+\begin{thebibliography}{9}
+\bibitem{fan} X. Fan, S. Hajebi, S. Hajebi and S. Spirkl.
+Asymmetric induced saturation. \href{https://arxiv.org/abs/2606.24763v1}{arXiv:2606.24763v1}, 2026.
+\bibitem{liu} H. Liu. Finite deletion-induced saturation for every non-complete graph.
+\href{https://arxiv.org/abs/2609.21388v1}{arXiv:2609.21388v1}, 2026.
+\end{thebibliography}
+\end{document}
