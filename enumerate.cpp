@@ -44,7 +44,7 @@ int main(){
     int h,count=0;
     while(in>>idx>>h>>n>>mask){
         assert(idx==209+count++ && h>=0 && h<total-1 && owner[h]==0);
-        assert(n>=7 && n<=49 && mask && mask<(1ULL<<(n/2)));
+        assert(n>=7 && n<=40 && mask && mask<(1ULL<<(n/2)));
         array<int,7> p={0,1,2,3,4,5,6};
         do{
             int g=0;

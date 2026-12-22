@@ -26,7 +26,7 @@ def embeds(E,N,fixed):
         return False
     return dfs({i:1<<fixed[i] if i in fixed else full for i in V})
 def check(E,n,b):
-    assert 7<=n<=100 and 0<b<1<<(n//2)
+    assert 7<=n<=40 and 0<b<1<<(n//2)
     N=host(n,b)
     assert not embeds(E,N,{0:0}),"forbidden induced subgraph"
     for d in range(1,n//2+1):

@@ -1,1 +1,1 @@
-1043 witnesses passed, 61310926 rooted subsets checked.
+1043 witnesses passed, 30451774 rooted subsets checked.

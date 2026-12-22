@@ -1,69 +1,63 @@
-# What can appear when you delete one edge?
+# The sharp circulant bound for seven-vertex deletion witnesses
 
-Pick any graph **H** on seven vertices, except the complete graph. Can you build a graph **G** where H never appears as an induced subgraph, yet deleting **any** edge makes H appear?
+Pick any non-complete graph **H** on seven vertices. Can you build a graph **G** that contains no induced copy of H, yet produces one when you delete **any** edge?
 
-**Yes. All 1,043 cases fit on a circle of at most 49 vertices.** Number the vertices around the circle and choose which cyclic distances count as edges. This gives a *circulant graph*. The [certificate file](certificates.txt) records one such construction per case.
+**Yes. You can always do it with at most 40 vertices arranged on a circle. For one target, 39 cannot suffice.** In a circulant graph, the shorter distance around the circle determines whether two vertices are adjacent. We require G to have at least one edge.
 
-The key word is *induced*. The seven chosen vertices must have exactly the edges of H. Deleting one extra edge can make an almost perfect match exact. In [row 670](#worked-example-for-row-670), deleting (0, 2) leaves two groups of sizes 2 and 5 with every edge between groups and none within either group.
+[Read the two-page proof](Circulants.pdf) · [Inspect the certificates](certificates.txt) · [See the lower-bound counts](lower.txt)
 
-## What this establishes
+## Why deleting an edge can create a graph
 
-49 is an upper bound. Only two supplied constructions use all 49 vertices. Smaller witnesses may exist.
+An induced copy must match every edge and every missing edge. One extra edge can spoil a match. In [row 670](certificates.txt#L462), deleting (0, 2) in a 36-vertex host leaves the two independent parts {0, 2} and {4, 7, 10, 28, 29} with all ten cross edges present. That is an induced complete bipartite graph K₂,₅. Run `python3 example.py` for every edge distance in this host.
 
-Fan, Hajebi, Hajebi and Spirkl posed Conjecture 1.7 in [Asymmetric induced saturation](https://arxiv.org/abs/2606.24763). Haochen Liu reported a general existence proof on 18 September 2026 in [arXiv:2609.21388](https://arxiv.org/abs/2609.21388). The result here supplies explicit circulants of order at most 49 for seven vertices. Neither priority nor optimality is claimed.
+## Why exactly 40?
 
-## Certificates
+**Upper bound.** The certificates give one host per isomorphism class. Five smaller constructions improve the [previous bound of 49](https://github.com/prashit-vora/circulant-deletion-saturation/tree/5194036de15425531771c863909382e70a3375bf).
 
-Each row of certificates.txt contains four decimal integers i, h, n, b. The identifier i is the NetworkX Graph Atlas index and is optional for the mathematics. In h, the bit at position v(v−1)/2+u records adjacency of u and v for 0 ≤ u < v ≤ 6. Bit positions begin at zero. The host G has vertices 0 through n−1. Distinct x and y are adjacent exactly when bit d−1 of b is set, for d = min(|x−y|, n−|x−y|). All masks are nonzero with no bits beyond distance floor(n/2).
+| Atlas ID | Previous order | New order | Distance mask |
+|---:|---:|---:|---:|
+| 270 | 45 | 40 | 46785 |
+| 670 | 49 | 36 | 33754 |
+| 1172 | 49 | 40 | 541683 |
+| 1184 | 44 | 36 | 28093 |
+| 1213 | 41 | 33 | 3949 |
 
-For example, row 670 gives H = K₂,₅. Its host on 49 vertices uses distances 2, 3, 7, 8, 10, 11, 18, 22 and 24. Row 1172 handles a six-clique and one isolated vertex on a different 49-vertex host.
+**Lower bound.** Take a six-clique plus an isolated vertex (row 1172). Write X for the nonneighbors of 0, excluding 0 itself. By translation, the host contains the target exactly when X contains a six-clique. If the host is target-free, deleting an edge (0, d) must make one endpoint the isolate. Reflection exchanges the endpoints, so take 0 as the isolate. The other five clique vertices must form a five-clique in X among the neighbors of d. Conversely, any such five-clique works.
 
-## Proof
+[The exhaustive checker](lower.cpp) tested all 2,097,095 nonempty masks on 7 through 39 vertices. Of these, 575,768 already contained the target and 1,521,327 failed a deletion. At order 40 the distances **1, 2, 5, 6, 7, 8, 9, 10, 15, 20** pass both tests.
 
-1. **Coverage.** Relabel each h by all 7! permutations. The checkers mark all 2²¹−1 non-complete masks and confirm that no two rows represent isomorphic graphs. Thus it suffices to verify the 1,043 rows.
-2. **Exclusion.** Translation modulo n preserves all cyclic distances. If a forbidden induced copy existed, translating one of its vertices to zero would yield such a copy containing zero. The exhaustive checker visits every six-element subset of the remaining vertices, appends it to zero and computes the induced mask. None belongs to the current row's permutation class.
-3. **Creation.** Every edge of distance d can be carried to {0,d} by translation and, if necessary, reflection. For each allowed d the exhaustive checker finds a seven-set containing 0 and d whose induced mask, after clearing just the bit for that pair, is a relabeling of h. Applying the inverse symmetry gives an induced H after any edge of this distance is removed. There are 4,108 such distance checks across the rows.
-4. **Conclusion.** Each row supplies a nonempty host and satisfies both conditions. Coverage transfers the conclusion to every labeling. The finite checks below complete the computer-assisted proof.
+The minimum here concerns **circulant hosts**. [Fan et al.](https://arxiv.org/abs/2606.24763) posed the general existence question in Conjecture 1.7. [Liu](https://arxiv.org/abs/2609.21388) proved existence for arbitrary non-complete targets.
 
-## Reproduction
-
-Run from the extracted directory with assertions enabled. Either checker alone suffices. Neither needs NetworkX or internet access.
+## Reproduce the proof
 
 ```sh
-python3 verify.py
-python3 audit.py  # optional check of every edge deletion
-g++ -std=c++17 -O3 enumerate.cpp -o enumerate
-./enumerate
+sh check.sh
 ```
 
-The C++ checker visits 61,310,926 rooted subsets in total. It fills the relabeling table one row at a time. At each visit it only tests membership in the current row, whose entire orbit is already present.
+Read Circulants.pdf and run `sh check.sh` in this directory with Python 3.10+, a POSIX shell and g++ supporting C++17. Keep assertions enabled. No downloads are needed. The script recompiles both C++ checkers, runs both Python checks and compares all four outputs with the supplied logs. An exit code of zero means all four matched.
 
-The independent Python 3.10+ checker instead searches for injective maps. It fixes the image of vertex 0 at zero for exclusion. For creation it tries each nonedge ij of H as the pair mapped to 0,d in an embedding of H+ij. Reflection x ↦ d−x exchanges the endpoints, so one orientation suffices. Each assignment intersects remaining domains with required neighbors or nonneighbors and removes the used vertex. Branches exhaust all compatible assignments. The output files record both checks.
+* lower.cpp checks every mask at orders 7 through 39 for the six-clique plus one isolated vertex. It also accepts the order-40 positive control. Columns in lower.txt partition masks by the first failed condition.
+* enumerate.cpp proves coverage and tests every rooted seven-set for each of the 1,043 rows. verify.py checks the same theorem via injective maps. audit.py checks an explicit induced copy after each edge deletion.
+* certificates.txt replaces only rows 270, 670, 1172, 1184 and 1213 of the original GitHub data at commit 5194036de15425531771c863909382e70a3375bf. Its new SHA-256 is 1e806ae534db3901bb40278b89184e87e1df9aa5b5c6375e55869118a0dfa939.
 
-The certificates were discovered by enumerating cyclic distance masks for small orders and sampling larger masks, with induced-subgraph backtracking for residual cases. The proof depends only on the supplied certificates.
+## Optional discovery search
 
-SHA-256 of certificates.txt
+Run these commands to regenerate the five replacements. The output ends with FOUND, row ID, host order and mask. This program skips masks related by multiplication by a unit modulo n, which just relabels vertices. The proof checkers do not depend on this optimization or the discovery code.
 
+```sh
+g++ -std=c++17 -O3 search.cpp -o search
+for id in 270 670 1172 1184 1213; do ./search "$id" | tail -1; done
 ```
-fcb5d7ac8d9fcc2e0b13c2c099315bb62a5683618a50128d04d94928d5681712
-```
 
-## Worked example for row 670
+## What Lean verifies
 
-Each line below gives a deleted edge and the two independent parts of an induced complete bipartite graph after deletion. All ten cross edges remain. The nine distances are listed above. Translation and reflection cover the remaining edges.
+Run `sh lean-check.sh` with the pinned Lean 4.24.0 toolchain. No Mathlib dependency is required. [The log](lean-check.txt) includes the axiom reports.
 
-| Deleted edge | Part of size 2 | Part of size 5 |
-|---|---|---|
-| (0, 2) | (10, 24) | (0, 2, 17, 21, 34) |
-| (0, 3) | (11, 27) | (0, 3, 9, 29, 35) |
-| (0, 7) | (18, 38) | (0, 7, 16, 20, 36) |
-| (0, 8) | (10, 39) | (0, 8, 12, 17, 21) |
-| (0, 10) | (2, 7) | (0, 4, 5, 9, 10) |
-| (0, 11) | (18, 38) | (0, 11, 16, 28, 45) |
-| (0, 18) | (7, 42) | (0, 4, 17, 18, 32) |
-| (0, 22) | (11, 25) | (0, 1, 22, 35, 36) |
-| (0, 24) | (2, 22) | (0, 4, 20, 24, 33) |
+- [Reduction.lean](Reduction.lean) proves that representative checks suffice given the stated symmetry and orbit hypotheses.
+- [Lower.lean](Lower.lean) proves that the new isolate must be a deleted endpoint and characterizes the rooted six-clique after deletion in terms of the original edges.
 
-## Formalization status
+The concrete circulant symmetries, certificate computations and exhaustive mask search are outside Lean. This is a computer-assisted proof with partially formalized arguments.
 
-Lean accepted Seven.reduction in Reduction.lean, the abstract symmetry argument conditional on the orbit and representative checks. Coverage and the finite certificates were checked outside Lean. A further run of python3 audit.py verified all 68,742 individual edge deletions.
+## Research disclosure
+
+OpenAI Codex (GPT-6.3 Astra) assisted with the search, verification code and writing. The author personally reviewed and verified the earlier 49-vertex proof. The strengthened bound awaits the author's review.
