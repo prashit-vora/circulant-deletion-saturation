@@ -66,4 +66,4 @@ Run `sh lean-check.sh` with the pinned Lean 4.24.0 toolchain. No Mathlib depende
 
 ## Research disclosure
 
-OpenAI Codex (GPT-6.3 Astra) assisted with the search, verification code and writing. The author personally reviewed and verified the earlier 49-vertex proof. The strengthened bound awaits the author's review.
+OpenAI Codex (GPT-6.3 Astra) assisted with the search, verification code and writing. The author personally reviewed and verified the earlier 49-vertex proof. The author also personally reviewed the proof of the sharp 40-vertex bound. This preprint has not undergone external peer review.
